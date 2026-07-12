@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>订单支付</title><link rel="stylesheet" href="account.css"></head>
+<body><main class="panel checkout-panel"><img class="brand" src="logo.jpg" alt="电气技术类模拟考试系统"><h1>开通模拟考试次数</h1><p id="orderText">正在加载订单...</p><img id="paymentQr" class="payment-qr" hidden alt="微信支付二维码"><p id="paymentHint" class="hint">付款成功后将自动进入资料开通页面。</p><button id="demoPay" class="primary" hidden>完成模拟付款</button><a class="secondary" href="login.html">返回登录</a></main>
+<script>
+const query=new URLSearchParams(location.search),order=query.get('order'),token=query.get('token'),payment=query.get('payment'),text=document.getElementById('orderText'),demoPay=document.getElementById('demoPay'),paymentQr=document.getElementById('paymentQr'),paymentHint=document.getElementById('paymentHint');
+async function status(){const response=await fetch(`api.php?action=order_status&order=${encodeURIComponent(order)}&token=${encodeURIComponent(token)}`),data=await response.json();if(!data.ok)throw new Error(data.message);text.textContent=`订单 ${order}，支付金额 ${(data.amount_fen/100).toFixed(2)} 元。`;if(data.state==='paid')location.replace(`activate.html?order=${encodeURIComponent(order)}&token=${encodeURIComponent(token)}`);}
+demoPay.addEventListener('click',async()=>{demoPay.disabled=true;const response=await fetch('api.php?action=demo_pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_no:order,access_token:token})}),data=await response.json();if(data.ok)location.replace(`activate.html?order=${encodeURIComponent(order)}&token=${encodeURIComponent(token)}`);else{demoPay.disabled=false;alert(data.message);}});
+if(payment){paymentQr.src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(payment);paymentQr.hidden=false;paymentHint.textContent='请使用微信扫描二维码完成支付。';}
+if(!order||!token)text.textContent='订单链接无效。';else status().catch(error=>text.textContent=error.message);
+fetch('api.php?action=order_status&order='+encodeURIComponent(order)+'&token='+encodeURIComponent(token)).then(response=>response.json()).then(data=>{if(data.ok&&location.hostname==='localhost')demoPay.hidden=false;});
+</script></body></html>

@@ -302,8 +302,8 @@
                 <div class="info-value" id="modalExamId"></div>
             </div>
             <div class="info-item">
-                <label class="info-label">身份证号</label>
-                <div class="info-value" id="modalIdCard"></div>
+                <label class="info-label">身份状态</label>
+                <div class="info-value" id="modalIdCard">已通过登录验证</div>
             </div>
             <div class="modal-buttons">
                 <button class="modal-btn confirm-btn" onclick="confirmIdentity()">确认</button>
@@ -313,12 +313,11 @@
     </div>
     
     <script>
-        // 从URL获取用户信息
         function getUserInfo() {
             const urlParams = new URLSearchParams(window.location.search);
             return {
-                name: urlParams.get('name') || '未知',
-                idCard: urlParams.get('idCard') || '未知'
+                name: '已验证用户',
+                session: urlParams.get('session') || ''
             };
         }
         
@@ -332,13 +331,18 @@
         }
         
         // 显示身份信息弹窗
-        function showIdentityModal() {
+        async function showIdentityModal() {
             const userInfo = getUserInfo();
+            const response = await fetch(`api.php?action=session&token=${encodeURIComponent(userInfo.session)}`);
+            const data = await response.json();
+            if (!data.ok) {
+                window.location.href = 'login.html';
+                return;
+            }
             const examId = generateExamId();
             
-            document.getElementById('modalName').textContent = userInfo.name;
+            document.getElementById('modalName').textContent = data.name;
             document.getElementById('modalExamId').textContent = examId;
-            document.getElementById('modalIdCard').textContent = userInfo.idCard;
             
             document.getElementById('identityModal').style.display = 'flex';
         }
@@ -353,8 +357,7 @@
             const userInfo = getUserInfo();
             const examId = document.getElementById('modalExamId').textContent;
             
-            // 跳转到考试答题页面
-            window.location.href = `exam.html?name=${encodeURIComponent(userInfo.name)}&idCard=${encodeURIComponent(userInfo.idCard)}&examId=${encodeURIComponent(examId)}`;
+            window.location.href = `protected.php?page=theory&session=${encodeURIComponent(userInfo.session)}&examId=${encodeURIComponent(examId)}`;
         }
         
         // 开始考核并计时（保留此函数，以备后续扩展）

@@ -598,9 +598,10 @@
         function getUserInfo() {
             const urlParams = new URLSearchParams(window.location.search);
             return {
-                name: urlParams.get('name') || '未知',
-                idCard: urlParams.get('idCard') || '未知',
-                examId: urlParams.get('examId') || '未知'
+                name: '已验证用户',
+                idCard: '已验证',
+                examId: urlParams.get('examId') || '未知',
+                session: urlParams.get('session') || ''
             };
         }
         

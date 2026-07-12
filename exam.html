@@ -507,9 +507,10 @@
         function getUserInfo() {
             const urlParams = new URLSearchParams(window.location.search);
             return {
-                name: urlParams.get('name') || '未知',
-                idCard: urlParams.get('idCard') || '未知',
-                examId: urlParams.get('examId') || '未知'
+                name: '已验证用户',
+                idCard: '已验证',
+                examId: urlParams.get('examId') || '未知',
+                session: urlParams.get('session') || ''
             };
         }
         
@@ -1438,7 +1439,7 @@
             alert('进入实操考核！');
             // 跳转到实操考核页面
             const userInfo = getUserInfo();
-            window.location.href = `practical-exam.html?name=${encodeURIComponent(userInfo.name)}&idCard=${encodeURIComponent(userInfo.idCard)}&examId=${encodeURIComponent(userInfo.examId)}`;
+            window.location.href = `protected.php?page=practical&session=${encodeURIComponent(userInfo.session)}&examId=${encodeURIComponent(userInfo.examId)}`;
         }
         
         // 初始化页面

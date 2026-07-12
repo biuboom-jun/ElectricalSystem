@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>开通账号</title><link rel="stylesheet" href="account.css"></head>
+<body><main class="panel"><img class="brand" src="logo.jpg" alt="电气技术类模拟考试系统"><h1>填写资料并开通</h1><p class="hint">首次开通请设置至少 8 位密码。重复购买时填写同一姓名和身份证号即可增加 5 次。</p><form id="activateForm"><label>姓名<input name="name" autocomplete="name" required></label><label>身份证号<input name="id_card" autocomplete="off" required></label><label>首次开通密码（重复购买可留空）<input name="password" type="password" minlength="8" autocomplete="new-password"></label><button class="primary" type="submit">确认开通</button></form><p id="message" class="hint"></p></main>
+<script>
+const query=new URLSearchParams(location.search),order=query.get('order'),token=query.get('token'),message=document.getElementById('message');
+document.getElementById('activateForm').addEventListener('submit',async event=>{event.preventDefault();const form=new FormData(event.currentTarget),response=await fetch('api.php?action=activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_no:order,access_token:token,name:form.get('name'),id_card:form.get('id_card'),password:form.get('password')})}),data=await response.json();if(!data.ok){message.textContent=data.message;return;}message.textContent=`开通成功，当前剩余 ${data.remaining_uses} 次。请使用原密码登录。`;event.currentTarget.reset();});
+if(!order||!token){message.textContent='开通链接无效。';document.querySelector('button').disabled=true;}
+</script></body></html>

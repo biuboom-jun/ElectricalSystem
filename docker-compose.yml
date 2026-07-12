@@ -11,4 +11,14 @@ services:
     build:
       context: .
       target: app
+    environment:
+      APP_ENV: development
+      APP_SECRET: change-this-before-production
+      PAYMENT_PROVIDER: mock
+      PRODUCT_PRICE_FEN: 100
+    volumes:
+      - exam_data:/var/www/html/storage
     restart: unless-stopped
+
+volumes:
+  exam_data:
