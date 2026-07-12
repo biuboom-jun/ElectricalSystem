@@ -201,6 +201,7 @@
         </div>
     </div>
     
+    <script src="data.js"></script>
     <script>
         // 登录表单提交逻辑
         document.getElementById('loginForm').addEventListener('submit', function(e) {
@@ -213,6 +214,12 @@
             const formData = new FormData();
             formData.append('name', name);
             formData.append('idCard', idCard);
+
+            // GitHub Pages only serves static files, so it cannot execute update_count.php.
+            if (window.location.hostname.endsWith('.github.io')) {
+                loginWithBrowserStorage(name, idCard);
+                return;
+            }
             
             // 2. 发送 AJAX 请求到 update_count.php
             fetch('update_count.php', {
@@ -244,6 +251,29 @@
                 alert('服务器连接失败，请稍后重试！');
             });
         });
+
+        function loginWithBrowserStorage(name, idCard) {
+            const user = testData.find(item => item.name === name && item.idCard === idCard);
+
+            if (!user) {
+                alert('姓名或身份证号错误，请检查后重试！');
+                return;
+            }
+
+            const storageKey = `electrical-system:usage:${name}:${idCard}`;
+            const usageCount = Number(localStorage.getItem(storageKey) ?? user.usageCount);
+
+            if (usageCount >= user.maxUsage) {
+                alert(`已达最大使用次数（${user.maxUsage}次），禁止登录！`);
+                return;
+            }
+
+            const newUsageCount = usageCount + 1;
+            localStorage.setItem(storageKey, String(newUsageCount));
+            const remaining = user.maxUsage - newUsageCount;
+            alert(`登录成功！\n已使用次数：${newUsageCount}\n剩余次数：${remaining}\n总使用次数：${user.maxUsage}`);
+            window.location.href = `exam-mode.html?name=${encodeURIComponent(name)}&idCard=${encodeURIComponent(idCard)}`;
+        }
 
         // 以下演示用函数可保留（如需测试）
         function generateIdCard() {
