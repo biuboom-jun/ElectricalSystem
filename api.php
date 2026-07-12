@@ -40,24 +40,23 @@ try {
         $pdo->commit(); json_response(['code' => 'SUCCESS', 'message' => '成功']);
     }
     if ($action === 'activate' && $method === 'POST') {
-        $data = request_data(); $orderNo = input_string($data, 'order_no'); $token = input_string($data, 'access_token'); $name = input_string($data, 'name'); $identity = input_string($data, 'id_card'); $password = input_string($data, 'password');
+        $data = request_data(); $orderNo = input_string($data, 'order_no'); $token = input_string($data, 'access_token'); $name = input_string($data, 'name'); $identity = input_string($data, 'id_card');
         if (!valid_name($name) || !valid_identity($identity)) { json_response(['ok' => false, 'message' => '请填写真实姓名和有效身份证号。'], 422); }
         $pdo->exec('BEGIN IMMEDIATE'); $order = require_order($pdo, $orderNo, $token);
         if ($order['state'] !== 'paid') { $pdo->rollBack(); json_response(['ok' => false, 'message' => '订单尚未支付成功或已开通。'], 409); }
         $hash = identity_hash($identity); $findUser = $pdo->prepare('SELECT * FROM users WHERE identity_hash = :identity_hash'); $findUser->execute([':identity_hash' => $hash]); $user = $findUser->fetch(); $created = false;
         if (!$user) {
-            if (mb_strlen($password, 'UTF-8') < 8) { $pdo->rollBack(); json_response(['ok' => false, 'message' => '首次开通请设置至少 8 位密码。'], 422); }
-            $insert = $pdo->prepare('INSERT INTO users (name, identity_hash, password_hash, remaining_uses, created_at, updated_at) VALUES (:name, :identity_hash, :password_hash, 5, :created_at, :updated_at)');
-            $insert->execute([':name' => $name, ':identity_hash' => $hash, ':password_hash' => password_hash($password, PASSWORD_DEFAULT), ':created_at' => now(), ':updated_at' => now()]); $userId = (int)$pdo->lastInsertId(); $created = true;
+            $insert = $pdo->prepare('INSERT INTO users (name, identity_hash, remaining_uses, created_at, updated_at) VALUES (:name, :identity_hash, 5, :created_at, :updated_at)');
+            $insert->execute([':name' => $name, ':identity_hash' => $hash, ':created_at' => now(), ':updated_at' => now()]); $userId = (int)$pdo->lastInsertId(); $created = true;
         } else { $userId = (int)$user['id']; $update = $pdo->prepare('UPDATE users SET remaining_uses = remaining_uses + 5, updated_at = :updated_at WHERE id = :id'); $update->execute([':updated_at' => now(), ':id' => $userId]); }
         $orderUpdate = $pdo->prepare('UPDATE orders SET state = \'activated\', user_id = :user_id, activated_at = :activated_at WHERE id = :id'); $orderUpdate->execute([':user_id' => $userId, ':activated_at' => now(), ':id' => $order['id']]);
         $log = $pdo->prepare('INSERT INTO usage_logs (user_id, change_amount, reason, order_id, created_at) VALUES (:user_id, 5, \'purchase\', :order_id, :created_at)'); $log->execute([':user_id' => $userId, ':order_id' => $order['id'], ':created_at' => now()]);
         $remaining = (int)$pdo->query('SELECT remaining_uses FROM users WHERE id = ' . $userId)->fetchColumn(); $pdo->commit(); json_response(['ok' => true, 'created' => $created, 'remaining_uses' => $remaining]);
     }
     if ($action === 'login' && $method === 'POST') {
-        $data = request_data(); $name = input_string($data, 'name'); $identity = input_string($data, 'id_card'); $password = input_string($data, 'password');
+        $data = request_data(); $name = input_string($data, 'name'); $identity = input_string($data, 'id_card');
         $find = $pdo->prepare('SELECT * FROM users WHERE identity_hash = :identity_hash'); $find->execute([':identity_hash' => identity_hash($identity)]); $user = $find->fetch();
-        if (!$user || !hash_equals($user['name'], $name) || !password_verify($password, $user['password_hash'])) { json_response(['ok' => false, 'message' => '姓名、身份证号或密码错误。'], 401); }
+        if (!$user || !hash_equals($user['name'], $name)) { json_response(['ok' => false, 'message' => '姓名或身份证号错误。'], 401); }
         $pdo->exec('BEGIN IMMEDIATE'); $decrement = $pdo->prepare('UPDATE users SET remaining_uses = remaining_uses - 1, updated_at = :updated_at WHERE id = :id AND remaining_uses > 0'); $decrement->execute([':updated_at' => now(), ':id' => $user['id']]);
         if ($decrement->rowCount() !== 1) { $pdo->rollBack(); json_response(['ok' => false, 'message' => '剩余次数不足，请购买后再登录。'], 403); }
         $token = random_token(); $expiry = gmdate('c', time() + 4 * 3600); $session = $pdo->prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (:token_hash, :user_id, :expires_at, :created_at)'); $session->execute([':token_hash' => opaque_hash($token), ':user_id' => $user['id'], ':expires_at' => $expiry, ':created_at' => now()]);

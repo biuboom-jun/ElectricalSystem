@@ -17,7 +17,7 @@ function database(): PDO {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA foreign_keys = ON');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, identity_hash TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, remaining_uses INTEGER NOT NULL DEFAULT 0 CHECK (remaining_uses >= 0), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, identity_hash TEXT NOT NULL UNIQUE, remaining_uses INTEGER NOT NULL DEFAULT 0 CHECK (remaining_uses >= 0), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, order_no TEXT NOT NULL UNIQUE, access_token_hash TEXT NOT NULL, amount_fen INTEGER NOT NULL, state TEXT NOT NULL CHECK (state IN (\'pending\', \'paid\', \'activated\', \'closed\')), transaction_id TEXT UNIQUE, user_id INTEGER REFERENCES users(id), paid_at TEXT, activated_at TEXT, created_at TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT NOT NULL UNIQUE, user_id INTEGER NOT NULL REFERENCES users(id), expires_at TEXT NOT NULL, created_at TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS usage_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id), change_amount INTEGER NOT NULL, reason TEXT NOT NULL, order_id INTEGER REFERENCES orders(id), created_at TEXT NOT NULL)');

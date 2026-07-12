@@ -13,7 +13,6 @@
         <form id="loginForm">
             <label>姓名<input name="name" autocomplete="name" required></label>
             <label>身份证号<input name="id_card" autocomplete="username" required></label>
-            <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
             <button class="primary" type="submit">登录并开始一次考试</button>
         </form>
         <p id="message" class="hint"></p>
@@ -26,7 +25,7 @@
             const form = new FormData(event.currentTarget);
             const response = await fetch('api.php?action=login', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({name: form.get('name'), id_card: form.get('id_card'), password: form.get('password')})
+                body: JSON.stringify({name: form.get('name'), id_card: form.get('id_card')})
             });
             const data = await response.json();
             if (!data.ok) { message.textContent = data.message; return; }
