@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考试系统登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #006666, #009999);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 900px;
+            height: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .left-section {
+            flex: 1;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+        
+        .logo {
+            width: 400px;
+            height: 200px;
+            background: url('logo.jpg') no-repeat center;
+            background-size: contain;
+            margin-bottom: 30px;
+        }
+        
+        .robot-image {
+            width: 100%;
+            max-width: 300px;
+            margin-top: 20px;
+        }
+        
+        .right-section {
+            flex: 1;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .title h1 {
+            font-size: 24px;
+            color: #006666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .title p {
+            font-size: 24px;
+            color: #08aa3e;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #009999;
+            font-size: 18px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .form-group input:focus {
+            box-shadow: 0 0 0 2px rgba(0, 153, 153, 0.2);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #009999, #006666);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(135deg, #006666, #009999);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                width: 90%;
+                height: auto;
+            }
+            
+            .left-section,
+            .right-section {
+                flex: none;
+                width: 100%;
+            }
+            
+            .left-section {
+                padding: 30px;
+            }
+            
+            .right-section {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-section">
+            <div class="logo"></div>
+            <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><defs><linearGradient id='robotGrad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%23009999;stop-opacity:1' /><stop offset='100%' style='stop-color:%23006666;stop-opacity:1' /></linearGradient></defs><g fill='none' stroke='url(%23robotGrad)' stroke-width='2'><path d='M 50 150 Q 100 120 150 150 Q 200 120 250 150'/><path d='M 70 150 V 180 M 230 150 V 180'/><path d='M 100 100 L 100 150 M 200 100 L 200 150'/><path d='M 120 80 L 180 80'/><path d='M 130 60 L 170 60'/><circle cx='125' cy='70' r='5' fill='url(%23robotGrad)'/><circle cx='175' cy='70' r='5' fill='url(%23robotGrad)'/><path d='M 140 120 L 160 120' stroke-linecap='round'/></g></svg>' alt="机器人" class="robot-image">
+            <p >微信扫一扫获取登录账号</p>
+        </div>
+        <div class="right-section">
+            <div class="title">
+                <h1>山东省2026年春季高考</h1>
+                <p>技能测试---电气技术类专业</p>
+		<p>模拟考试系统</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="name" placeholder="请输入姓名" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">🆔</span>
+                        <input type="text" id="idCard" placeholder="请输入身份证号" required>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">登录</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 登录表单提交逻辑
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const idCard = document.getElementById('idCard').value;
+            
+            // 1. 构造请求参数
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('idCard', idCard);
+            
+            // 2. 发送 AJAX 请求到 update_count.php
+            fetch('update_count.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json()) // 后端返回 JSON 格式
+            .then(data => {
+                // 3. 处理后端响应
+                if (data.code === 200) {
+                    // 登录成功 + 次数更新成功
+                    alert(`登录成功！\n已使用次数：${data.usageCount}\n剩余次数：${data.remaining}\n总使用次数：${data.maxUsage}`);
+                    // 跳转到考核页面
+                    window.location.href = `exam-mode.html?name=${encodeURIComponent(name)}&idCard=${encodeURIComponent(idCard)}`;
+                } else if (data.code === 403) {
+                    // 次数超限
+                    alert(data.msg);
+                } else if (data.code === 404) {
+                    // 用户名/身份证号错误
+                    alert(data.msg);
+                } else {
+                    // 其他错误
+                    alert('登录失败：' + data.msg);
+                }
+            })
+            .catch(error => {
+                // 网络/服务器错误
+                console.error('请求失败：', error);
+                alert('服务器连接失败，请稍后重试！');
+            });
+        });
+
+        // 以下演示用函数可保留（如需测试）
+        function generateIdCard() {
+            const areaCode = '37010' + Math.floor(Math.random() * 10);
+            const year = 1990 + Math.floor(Math.random() * 30);
+            const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+            const random = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            return areaCode + year + month + day + random;
+        }
+        function generateName() {
+            const surnames = ['张', '李', '王', '刘', '陈', '杨', '赵', '黄', '周', '吴'];
+            const names = ['明', '红', '军', '芳', '娜', '伟', '秀英', '敏', '静', '丽'];
+            const surname = surnames[Math.floor(Math.random() * surnames.length)];
+            const name = names[Math.floor(Math.random() * names.length)];
+            return surname + name;
+        }
+    </script>
+</body>
+</html>

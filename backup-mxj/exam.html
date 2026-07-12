@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理论考核</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #006666, #009999);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 2px solid #00ffcc;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .exam-mode-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #009999, #006666);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+        
+        .user-details {
+            color: #00ffcc;
+        }
+        
+        .exam-id {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .timer {
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ffcc;
+            border: 2px solid #00ffcc;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+        
+        .content {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .main-content {
+            flex: 1;
+            background: rgba(0, 20, 20, 0.9);
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            padding: 30px;
+            overflow-y: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.3);
+            max-height: 70vh;
+        }
+        
+        /* 自定义滚动条 */
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .main-content::-webkit-scrollbar-track {
+            background: rgba(0, 255, 204, 0.1);
+            border-radius: 4px;
+        }
+        
+        .main-content::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 4px;
+        }
+        
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: #00ccaa;
+        }
+        
+        .exam-title {
+            text-align: center;
+            color: #00ffcc;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.8);
+        }
+        
+        .exam-description {
+            color: #ccc;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .question {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+        
+        .question-content {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .question-number {
+            color: #00ffcc;
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+        
+        .question-text {
+            color: #ccc;
+            font-size: 16px;
+            flex: 1;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ccc;
+            font-size: 14px;
+        }
+        
+        .option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #00ffcc;
+        }
+        
+        .option label {
+            cursor: pointer;
+        }
+        
+        .option label:hover {
+            color: #00ffcc;
+        }
+        
+        .sidebar {
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .sidebar-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #00ffcc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+        
+        .sidebar-btn:hover {
+            background: rgba(0, 255, 204, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .sidebar-btn span {
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .bottom-bar {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-top: 2px solid #00ffcc;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .confirm-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #009999, #006666);
+            color: white;
+            border: 2px solid #00ffcc;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+        
+        .confirm-btn:hover {
+            background: linear-gradient(135deg, #006666, #009999);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: rgba(0, 20, 20, 0.95);
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.5);
+        }
+        
+        .modal-title {
+            color: #00ffcc;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.8);
+        }
+        
+        .modal-score {
+            color: #00ffcc;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.8);
+        }
+        
+        .result-details {
+            color: #ccc;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: left;
+        }
+        
+        .practical-exam-question {
+            color: #00ffcc;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.8);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .modal-btn {
+            padding: 12px 30px;
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn.primary {
+            background: #00ffcc;
+            color: #003333;
+        }
+        
+        .modal-btn.primary:hover {
+            background: #00ccaa;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.8);
+        }
+        
+        .modal-btn.secondary {
+            background: transparent;
+            color: #00ffcc;
+        }
+        
+        .modal-btn.secondary:hover {
+            background: rgba(0, 255, 204, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+        
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 60px;
+            }
+            
+            .sidebar-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+            
+            .sidebar-btn span {
+                font-size: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .content {
+                flex-direction: column;
+                padding: 10px;
+            }
+            
+            .sidebar {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .sidebar-btn {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-info">
+                <div class="exam-mode-icon">⏰</div>
+                <div class="user-details">
+                    <div class="exam-id" id="examId">准考证号：</div>
+                    <div class="user-name" id="userName">姓名：</div>
+                </div>
+            </div>
+            <div class="timer" id="timer">00:49:55</div>
+        </div>
+        
+        <div class="content">
+            <div class="main-content">
+                <h1 class="exam-title">理论考核</h1>
+                
+                <form id="examForm">
+                    <!-- 题目将通过JavaScript动态生成 -->
+                </form>
+            </div>
+            
+            <div class="sidebar">
+                <div class="sidebar-btn" title="题目查看">
+                    📋
+                    <span>题目查看</span>
+                </div>
+                <div class="sidebar-btn" title="图纸查看">
+                    📄
+                    <span>图纸查看</span>
+                </div>
+                <div class="sidebar-btn" title="元器件">
+                    🧩
+                    <span>元器件</span>
+                </div>
+                <div class="sidebar-btn" title="初始角度">
+                    📐
+                    <span>初始角度</span>
+                </div>
+                <div class="sidebar-btn" title="工器具">
+                    🔧
+                    <span>工器具</span>
+                </div>
+                <div class="sidebar-btn" title="操作记录">
+                    📝
+                    <span>操作记录</span>
+                </div>
+                <div class="sidebar-btn" title="提交" onclick="submitExam()">
+                    ✅
+                    <span>提交</span>
+                </div>
+                <div class="sidebar-btn" title="返回" onclick="window.location.href='login.html'">
+                    ↩️
+                    <span>返回</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <button class="confirm-btn" onclick="submitExam()">确定</button>
+        </div>
+    </div>
+    
+    <!-- 评分结果弹窗 -->
+    <div class="modal" id="resultModal" style="display: none;">
+        <div class="modal-content">
+            <h2 class="modal-title">考试成绩</h2>
+            <div class="modal-score" id="scoreDisplay">0</div>
+            <div class="result-details" id="resultDetails"></div>
+            <p class="practical-exam-question">是否提交并进入实操考核？</p>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="goToPracticalExam()">确定</button>
+                <button class="modal-btn secondary" onclick="window.location.href='login.html'">返回登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片放大弹窗 -->
+    <div class="modal" id="imageModal" style="display: none;">
+        <div class="modal-content" style="max-width: 80%; max-height: 80%; padding: 20px;">
+            <span style="position: absolute; top: 10px; right: 20px; font-size: 30px; color: #00ffcc; cursor: pointer;" onclick="closeImageModal()">&times;</span>
+            <img id="modalImage" src="" alt="放大图片" style="max-width: 100%; max-height: 80vh;">
+        </div>
+    </div>
+    
+    <script>
+        // 图片放大功能
+        function openImageModal(src) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = src;
+            modal.style.display = 'flex';
+        }
+        
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+        }
+        
+        // 从URL获取用户信息
+        function getUserInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return {
+                name: urlParams.get('name') || '未知',
+                idCard: urlParams.get('idCard') || '未知',
+                examId: urlParams.get('examId') || '未知'
+            };
+        }
+        
+        // 预设答案
+        const correctAnswers = {
+            // 单选题答案
+            1: 'C', 2: 'C', 3: 'A', 4: 'C', 5: 'C',
+            6: 'D', 7: 'D', 8: 'B', 9: 'A', 10: 'C',
+            11: 'B', 12: 'B', 13: 'C', 14: 'D', 15: 'A',
+            16: 'A', 17: 'D', 18: 'B', 19: 'A', 20: 'C',
+            // 判断题答案
+            21: '正确', 22: '错误', 23: '错误', 24: '错误', 25: '正确',
+            26: '正确', 27: '正确', 28: '错误', 29: '正确', 30: '错误'
+        };
+        
+        // 生成题目
+        function generateQuestions() {
+            const form = document.getElementById('examForm');
+            form.innerHTML = '';
+            
+            // 添加单选题标题
+            const singleChoiceTitle = document.createElement('div');
+            singleChoiceTitle.style.textAlign = 'center';
+            singleChoiceTitle.style.color = '#00ffcc';
+            singleChoiceTitle.style.fontSize = '18px';
+            singleChoiceTitle.style.fontWeight = 'bold';
+            singleChoiceTitle.style.marginBottom = '30px';
+            singleChoiceTitle.style.textShadow = '0 0 10px rgba(0, 255, 204, 0.8)';
+            singleChoiceTitle.textContent = '一、单选题（本题共20小题，每小题5分，共100分）';
+            form.appendChild(singleChoiceTitle);
+            
+            // 第1题
+            const q1 = document.createElement('div');
+            q1.className = 'question';
+            q1.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">1.</div>
+                    <div class="question-text">PLC输出端晶闸管输出选择（ ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q1" value="A" id="q1A">
+                        <label for="q1A">A. M，S  </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="B" id="q1B">
+                        <label for="q1B">B. M，R </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="C" id="q1C">
+                        <label for="q1C">C. S</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="D" id="q1D">
+                        <label for="q1D">D. T</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q1);
+            
+            // 第2题
+            const q2 = document.createElement('div');
+            q2.className = 'question';
+            q2.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">2.</div>
+                    <div class="question-text">如图所示电路中，X0按（   ）次，Y0有输出</div>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2" value="A" id="q2A">
+                            <label for="q2A">A. 7</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="B" id="q2B">
+                            <label for="q2B">B. 8</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="C" id="q2C">
+                            <label for="q2C">C. 9</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="D" id="q2D">
+                            <label for="q2D">D. 10</label>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="exam1-2.jpg" alt="电路图示" style="max-width: 200px; max-height: 200px;">
+                    </div>
+                </div>
+            `;
+            form.appendChild(q2);
+            
+            // 第3题
+            const q3 = document.createElement('div');
+            q3.className = 'question';
+            q3.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">3.</div>
+                    <div class="question-text">用万用表测量交流电压时，应将万用表的挡位拨到</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q3" value="A" id="q3A">
+                        <label for="q3A">A. 交流电压挡</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="B" id="q3B">
+                        <label for="q3B">B. 直流电压挡</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="C" id="q3C">
+                        <label for="q3C">C. 电阻挡</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="D" id="q3D">
+                        <label for="q3D">D. 电流挡</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q3);
+            
+            // 第4题
+            const q4 = document.createElement('div');
+            q4.className = 'question';
+            q4.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">4.</div>
+                    <div class="question-text">使用万用表测量未知大小的交流电压时，为防止损坏万用表，应先选择（ ）量程进行试测</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q4" value="A" id="q4A">
+                        <label for="q4A">A. 最小</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="B" id="q4B">
+                        <label for="q4B">B. 中间</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="C" id="q4C">
+                        <label for="q4C">C. 最大</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="D" id="q4D">
+                        <label for="q4D">D. 任意</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q4);
+            
+            // 第5题
+            const q5 = document.createElement('div');
+            q5.className = 'question';
+            q5.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">5.</div>
+                    <div class="question-text">用指针式万用表的欧姆档两表笔分别接触一个正常整流二极管的两端，当测得电阻较小时，红表笔所接触的是</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q5" value="A" id="q5A">
+                        <label for="q5A">A. 二极管的正极</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="B" id="q5B">
+                        <label for="q5B">B. 二极管短路</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="C" id="q5C">
+                        <label for="q5C">C. 二极管的负极</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="D" id="q5D">
+                        <label for="q5D">D. 二极管断路</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q5);
+            
+            // 第6题
+            const q6 = document.createElement('div');
+            q6.className = 'question';
+            q6.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">6.</div>
+                    <div class="question-text">电能表是用来测量负载的（）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q6" value="A" id="q6A">
+                        <label for="q6A">A. 有功功率</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="B" id="q6B">
+                        <label for="q6B">B. 无功功率 </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="C" id="q6C">
+                        <label for="q6C">C. 视在功率</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="D" id="q6D">
+                        <label for="q6D">D. 电能</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q6);
+            
+            // 第7题
+            const q7 = document.createElement('div');
+            q7.className = 'question';
+            q7.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">7.</div>
+                    <div class="question-text">用数字万用表合适档位判别正常二极管的管脚极性，红、黑表笔分别接二极管的两个管脚，若万用表显示屏显示“1.”，则以下说法正确的是</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q7" value="A" id="q7A">
+                        <label for="q7A">A. 二极管正向电阻阻值为1KΩ</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="B" id="q7B">
+                        <label for="q7B">B. 红表笔所接管脚为二极管正极</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="C" id="q7C">
+                        <label for="q7C">C. 二极管反向电阻阻值为1KΩ</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="D" id="q7D">
+                        <label for="q7D">D. 黑表笔所接管脚为二极管正极</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q7);
+            
+            // 第8题
+            const q8 = document.createElement('div');
+            q8.className = 'question';
+            q8.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">8.</div>
+                    <div class="question-text"> 不能用于带电操作的电工工具是（）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q8" value="A" id="q8A">
+                        <label for="q8A">A. 验电笔</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="B" id="q8B">
+                        <label for="q8B">B. 电工刀 </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="C" id="q8C">
+                        <label for="q8C">C. 钢丝钳</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="D" id="q8D">
+                        <label for="q8D">D. 断线钳</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q8);
+            
+            // 第9题
+            const q9 = document.createElement('div');
+            q9.className = 'question';
+            q9.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">9.</div>
+                    <div class="question-text">在检测三极管管脚极性时，万用表黑表笔固定在某一管脚，红表笔分别接另外两管脚，两次阻值均较小，则黑表笔所接管脚及三极管管型为</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q9" value="A" id="q9A">
+                        <label for="q9A">A. 基极、NPN型</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="B" id="q9B">
+                        <label for="q9B">B. 基极、PNP型</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="C" id="q9C">
+                        <label for="q9C">C. 发射极、NPN型</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="D" id="q9D">
+                        <label for="q9D">D. 集电极、PNP型</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q9);
+            
+            // 第10题
+            const q10 = document.createElement('div');
+            q10.className = 'question';
+            q10.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">10.</div>
+                    <div class="question-text">具有断相保护功能的低压电器是</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q10" value="A" id="q10A">
+                        <label for="q10A">A. 交流接触器</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="B" id="q10B">
+                        <label for="q10B">B. 熔断器</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="C" id="q10C">
+                        <label for="q10C">C. 热继电器</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="D" id="q10D">
+                        <label for="q10D">D. 时间继电器</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q10);
+            
+            // 第11题
+            const q11 = document.createElement('div');
+            q11.className = 'question';
+            q11.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">11.</div>
+                    <div class="question-text"> 万用表测得电压的读数为（  ）（点击图片可放大）</div>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q11" value="A" id="q11A">
+                            <label for="q11A">A. 3.2V </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="B" id="q11B">
+                            <label for="q11B">B. 2.5V  </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="C" id="q11C">
+                            <label for="q11C">C. 12.5V  </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q11" value="D" id="q11D">
+                            <label for="q11D">D. 62.5V </label>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="exam1-11.jpg" alt="万用表读数图示" style="max-width: 200px; max-height: 200px; cursor: pointer;" onclick="openImageModal('exam1-11.jpg')">
+                    </div>
+                </div>
+            `;
+            form.appendChild(q11);
+            
+            // 第12题
+            const q12 = document.createElement('div');
+            q12.className = 'question';
+            q12.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">12.</div>
+                    <div class="question-text">三相异步电动机在起动过程中，转速和定子电流的变化情况为(  )</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q12" value="A" id="q12A">
+                        <label for="q12A">A. 转速越来越高，定子电流越来越大</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q12" value="B" id="q12B">
+                        <label for="q12B">B. 转速越来越高，定子电流越来越小</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q12" value="C" id="q12C">
+                        <label for="q12C">C. 转速越来越高，定子电流不变</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q12" value="D" id="q12D">
+                        <label for="q12D">D. 定子电流与转速成正比</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q12);
+            
+            // 第13题
+            const q13 = document.createElement('div');
+            q13.className = 'question';
+            q13.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">13.</div>
+                    <div class="question-text">三相异步电动机正反转控制电路中，性能最佳的联锁控制线路是(  )</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q13" value="A" id="q13A">
+                        <label for="q13A">A. 按钮联锁 </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q13" value="B" id="q13B">
+                        <label for="q13B">B. 接触器联锁</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q13" value="C" id="q13C">
+                        <label for="q13C">C. 按钮和接触器联锁</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q13" value="D" id="q13D">
+                        <label for="q13D">D. 都一样</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q13);
+            
+            // 第14题
+            const q14 = document.createElement('div');
+            q14.className = 'question';
+            q14.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">14.</div>
+                    <div class="question-text">用兆欧表测量电动机的相间绝缘电阻时，L接绕组接线柱，E应接(　　)</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q14" value="A" id="q14A">
+                        <label for="q14A">A. 该相绕组另一接线柱</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q14" value="B" id="q14B">
+                        <label for="q14B">B. 电动机外壳</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q14" value="C" id="q14C">
+                        <label for="q14C">C. 大地</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q14" value="D" id="q14D">
+                        <label for="q14D">D. 另外一相绕组接线柱</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q14);
+            
+            // 第15题
+            const q15 = document.createElement('div');
+            q15.className = 'question';
+            q15.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">15.</div>
+                    <div class="question-text">直流法判别三相异步电动机首末端时，除导线外，用到的器材有(　　)</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q15" value="A" id="q15A">
+                        <label for="q15A">A. 直流电源、电流表、开关</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q15" value="B" id="q15B">
+                        <label for="q15B">B. 直流电源、电流表、万用表 </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q15" value="C" id="q15C">
+                        <label for="q15C">C. 电流表、万用表、开关</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q15" value="D" id="q15D">
+                        <label for="q15D">D. 直流电源、开关、万用表</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q15);
+            
+            // 第16题
+            const q16 = document.createElement('div');
+            q16.className = 'question';
+            q16.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">16.</div>
+                    <div class="question-text">单相桥式整流电路中，万用表测负载两端的电压，用的档位是（   ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q16" value="A" id="q16A">
+                        <label for="q16A">A. 直流电压档</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q16" value="B" id="q16B">
+                        <label for="q16B">B. 交流电压挡</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q16" value="C" id="q16C">
+                        <label for="q16C">C. 直流电流挡</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q16" value="D" id="q16D">
+                        <label for="q16D">D. 交流电压挡</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q16);
+            
+            // 第17题
+            const q17 = document.createElement('div');
+            q17.className = 'question';
+            q17.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">17.</div>
+                    <div class="question-text">如图所示，双列直插式数字集成电路管脚标注正确的是(　　)（点击图片可放大）</div>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q17" value="A" id="q17A">
+                            <label for="q17A">A. </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q17" value="B" id="q17B">
+                            <label for="q17B">B. </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q17" value="C" id="q17C">
+                            <label for="q17C">C. </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q17" value="D" id="q17D">
+                            <label for="q17D">D. </label>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="exam1-17.jpg" alt="双列直插式数字集成电路管脚标注图示" style="max-width: 600px; max-height: 400px; cursor: pointer;" onclick="openImageModal('exam1-17.jpg')">
+                    </div>
+                </div>
+            `;
+            form.appendChild(q17);
+            
+            // 第18题
+            const q18 = document.createElement('div');
+            q18.className = 'question';
+            q18.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">18.</div>
+                    <div class="question-text">在导线恢复绝缘过程中，绝缘胶带缠绕时应与导线保持（ ）度的夹角</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q18" value="A" id="q18A">
+                        <label for="q18A">A. 30</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q18" value="B" id="q18B">
+                        <label for="q18B">B. 45</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q18" value="C" id="q18C">
+                        <label for="q18C">C. 60</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q18" value="D" id="q18D">
+                        <label for="q18D">D. 90</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q18);
+            
+            // 第19题
+            const q19 = document.createElement('div');
+            q19.className = 'question';
+            q19.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">19.</div>
+                    <div class="question-text">定时器线圈通电后错误的说法是（       ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q19" value="A" id="q19A">
+                        <label for="q19A">A. 动合触点直接动作</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q19" value="B" id="q19B">
+                        <label for="q19B">B. 当前值到达设定值再动作</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q19" value="C" id="q19C">
+                        <label for="q19C">C. 动合触点延时动作</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q19" value="D" id="q19D">
+                        <label for="q19D">D. 动断触点延时动作 </label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q19);
+            
+            // 第20题
+            const q20 = document.createElement('div');
+            q20.className = 'question';
+            q20.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">20.</div>
+                    <div class="question-text">油浸式电力变压器的器身放在油箱内，其中油箱中变压器油的作用是(　　)</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q20" value="A" id="q20A">
+                        <label for="q20A">A. 冷却和润滑</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q20" value="B" id="q20B">
+                        <label for="q20B">B. 绝缘和润滑</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q20" value="C" id="q20C">
+                        <label for="q20C">C. 冷却和绝缘</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q20" value="D" id="q20D">
+                        <label for="q20D">D. 仅有绝缘作用</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q20);
+            
+            // 添加判断题标题
+            const trueFalseTitle = document.createElement('div');
+            trueFalseTitle.style.textAlign = 'center';
+            trueFalseTitle.style.color = '#00ffcc';
+            trueFalseTitle.style.fontSize = '18px';
+            trueFalseTitle.style.fontWeight = 'bold';
+            trueFalseTitle.style.marginTop = '40px';
+            trueFalseTitle.style.marginBottom = '30px';
+            trueFalseTitle.style.textShadow = '0 0 10px rgba(0, 255, 204, 0.8)';
+            trueFalseTitle.textContent = '二、判断题（本题共10小题，每小题3分，共30分）';
+            form.appendChild(trueFalseTitle);
+            
+            // 第1题（判断题）
+            const q21 = document.createElement('div');
+            q21.className = 'question';
+            q21.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">1.</div>
+                    <div class="question-text">在移动电风扇、照明灯、电焊机等电气设备时，必须先切断电源</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q21" value="正确" id="q21A">
+                        <label for="q21A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q21" value="错误" id="q21B">
+                        <label for="q21B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q21);
+            
+            // 第2题（判断题）
+            const q22 = document.createElement('div');
+            q22.className = 'question';
+            q22.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">2.</div>
+                    <div class="question-text">刀开关是低压控制电器(　　)</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q22" value="正确" id="q22A">
+                        <label for="q22A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q22" value="错误" id="q22B">
+                        <label for="q22B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q22);
+            
+            // 第3题（判断题）
+            const q23 = document.createElement('div');
+            q23.className = 'question';
+            q23.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">3.</div>
+                    <div class="question-text">电工刀应以45°切入，并以45°倾斜向外剖削导线绝缘层</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q23" value="正确" id="q23A">
+                        <label for="q23A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q23" value="错误" id="q23B">
+                        <label for="q23B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q23);
+            
+            // 第4题（判断题）
+            const q24 = document.createElement('div');
+            q24.className = 'question';
+            q24.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">4.</div>
+                    <div class="question-text">用电压表测量电压时，应将其串联在测量线路中</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q24" value="正确" id="q24A">
+                        <label for="q24A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q24" value="错误" id="q24B">
+                        <label for="q24B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q24);
+            
+            // 第5题（判断题）
+            const q25 = document.createElement('div');
+            q25.className = 'question';
+            q25.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">5.</div>
+                    <div class="question-text">调试放大电路，引入负反馈，可改善放大电路的性能。（）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q25" value="正确" id="q25A">
+                        <label for="q25A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q25" value="错误" id="q25B">
+                        <label for="q25B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q25);
+            
+            // 第6题（判断题）
+            const q26 = document.createElement('div');
+            q26.className = 'question';
+            q26.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">6.</div>
+                    <div class="question-text">稳压二极管正常工作时处于反向击穿状态。（  ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q26" value="正确" id="q26A">
+                        <label for="q26A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q26" value="错误" id="q26B">
+                        <label for="q26B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q26);
+            
+            // 第7题（判断题）
+            const q27 = document.createElement('div');
+            q27.className = 'question';
+            q27.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">7.</div>
+                    <div class="question-text">10kW的三相笼型异步电动机的起动电流是额定电流的7倍，由一台180kVA的变压器供电，该电动机可以采用直接起动。(　　)</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q27" value="正确" id="q27A">
+                        <label for="q27A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q27" value="错误" id="q27B">
+                        <label for="q27B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q27);
+            
+            // 第8题（判断题）
+            const q28 = document.createElement('div');
+            q28.className = 'question';
+            q28.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">8.</div>
+                    <div class="question-text">在电动机的工作过程中，接触器通常兼有短路保护（   ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q28" value="正确" id="q28A">
+                        <label for="q28A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q28" value="错误" id="q28B">
+                        <label for="q28B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q28);
+            
+            // 第9题（判断题）
+            const q29 = document.createElement('div');
+            q29.className = 'question';
+            q29.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">9.</div>
+                    <div class="question-text">两地起保停的PLC控制程序中，有两个并联起动常开触电（   ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q29" value="正确" id="q29A">
+                        <label for="q29A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q29" value="错误" id="q29B">
+                        <label for="q29B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q29);
+            
+            // 第10题（判断题）
+            const q30 = document.createElement('div');
+            q30.className = 'question';
+            q30.innerHTML = `
+                <div class="question-content">
+                    <div class="question-number">10.</div>
+                    <div class="question-text">PLC输入接口X0有信号，则对应的指示灯灭（   ）</div>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q30" value="正确" id="q30A">
+                        <label for="q30A">正确</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q30" value="错误" id="q30B">
+                        <label for="q30B">错误</label>
+                    </div>
+                </div>
+            `;
+            form.appendChild(q30);
+        }
+        
+        // 开始倒计时
+        function startTimer() {
+            let timeLeft = 49 * 60 + 55; // 49分55秒
+            const timerElement = document.getElementById('timer');
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                
+                const hours = Math.floor(timeLeft / 3600).toString().padStart(2, '0');
+                const minutes = Math.floor((timeLeft % 3600) / 60).toString().padStart(2, '0');
+                const seconds = (timeLeft % 60).toString().padStart(2, '0');
+                
+                timerElement.textContent = `${hours}:${minutes}:${seconds}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    submitExam();
+                }
+            }, 1000);
+        }
+        
+        // 提交考试并评分
+        function submitExam() {
+            let totalScore = 0;
+            let singleChoiceScore = 0;
+            let trueFalseScore = 0;
+            const correctQuestions = [];
+            const wrongQuestions = [];
+            
+            // 计算单选题得分（1-20题，每题5分）
+            for (let i = 1; i <= 20; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption && selectedOption.value === correctAnswers[i]) {
+                    singleChoiceScore += 5; // 每小题5分
+                    correctQuestions.push(`单选${i}`);
+                } else {
+                    wrongQuestions.push(`单选${i}`);
+                }
+            }
+            
+            // 计算判断题得分（21-30题，每题3分）
+            for (let i = 21; i <= 30; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption && selectedOption.value === correctAnswers[i]) {
+                    trueFalseScore += 3; // 每小题3分
+                    correctQuestions.push(`判断${i-20}`);
+                } else {
+                    wrongQuestions.push(`判断${i-20}`);
+                }
+            }
+            
+            // 计算总分
+            totalScore = singleChoiceScore + trueFalseScore;
+            
+            // 显示评分结果
+            document.getElementById('scoreDisplay').textContent = totalScore;
+            
+            // 显示正确和错误的题号
+            const resultDetails = document.getElementById('resultDetails');
+            resultDetails.innerHTML = `
+                <p>正确题目：${correctQuestions.length > 0 ? correctQuestions.join(', ') : '无'}</p>
+                <p>错误题目：${wrongQuestions.length > 0 ? wrongQuestions.join(', ') : '无'}</p>
+                <p>单选题得分：${singleChoiceScore}分</p>
+                <p>判断题得分：${trueFalseScore}分</p>
+            `;
+            
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+        
+        // 关闭评分结果弹窗
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+        
+        // 进入实操考核
+        function goToPracticalExam() {
+            alert('进入实操考核！');
+            // 跳转到实操考核页面
+            const userInfo = getUserInfo();
+            window.location.href = `practical-exam.html?name=${encodeURIComponent(userInfo.name)}&idCard=${encodeURIComponent(userInfo.idCard)}&examId=${encodeURIComponent(userInfo.examId)}`;
+        }
+        
+        // 初始化页面
+        function init() {
+            // 设置页面缩放比例为90%
+            document.body.style.transform = 'scale(0.9)';
+            document.body.style.transformOrigin = 'top left';
+            document.body.style.width = '111.11%'; // 100% / 0.9
+            document.body.style.height = '111.11%'; // 100% / 0.9
+            document.body.style.overflow = 'auto';
+            
+            const userInfo = getUserInfo();
+            document.getElementById('examId').textContent = `准考证号：${userInfo.examId}`;
+            document.getElementById('userName').textContent = `姓名：${userInfo.name}`;
+            
+            generateQuestions();
+            startTimer();
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
