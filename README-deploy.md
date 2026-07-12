@@ -17,6 +17,15 @@ as the live purchase or login endpoint.
    development profile using a mock payment button. It creates an order, adds 5
    uses on activation, and decrements one use when the user logs in.
 
+## Local purchase test
+
+1. Open the login page and choose `购买 5 次考试资格`.
+2. On the checkout page, choose `完成模拟付款`.
+3. Enter the buyer's name and complete ID card number. The activation result
+   displays the generated 14-digit exam number.
+4. Return to login and enter that exam number plus the last six ID card
+   characters. Each successful login consumes one use.
+
 For another device on the same LAN, replace `localhost` with the computer's
 IPv4 address, for example `http://192.168.1.20:8080/login.html`.
 

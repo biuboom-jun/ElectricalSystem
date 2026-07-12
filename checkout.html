@@ -7,5 +7,5 @@ async function status(){const response=await fetch(`api.php?action=order_status&
 demoPay.addEventListener('click',async()=>{demoPay.disabled=true;const response=await fetch('api.php?action=demo_pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_no:order,access_token:token})}),data=await response.json();if(data.ok)location.replace(`activate.html?order=${encodeURIComponent(order)}&token=${encodeURIComponent(token)}`);else{demoPay.disabled=false;alert(data.message);}});
 if(payment){paymentQr.src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(payment);paymentQr.hidden=false;paymentHint.textContent='请使用微信扫描二维码完成支付。';}
 if(!order||!token)text.textContent='订单链接无效。';else status().catch(error=>text.textContent=error.message);
-fetch('api.php?action=order_status&order='+encodeURIComponent(order)+'&token='+encodeURIComponent(token)).then(response=>response.json()).then(data=>{if(data.ok&&location.hostname==='localhost')demoPay.hidden=false;});
+fetch('api.php?action=order_status&order='+encodeURIComponent(order)+'&token='+encodeURIComponent(token)).then(response=>response.json()).then(data=>{if(data.ok&&data.demo_enabled)demoPay.hidden=false;});
 </script></body></html>
