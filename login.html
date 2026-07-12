@@ -4,35 +4,70 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>模拟考试系统登录</title>
-    <link rel="stylesheet" href="account.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px;
+            font-family: "Microsoft YaHei", sans-serif; background-color: #008886;
+            background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+            background-size: 56px 56px;
+        }
+        .container { width: min(100%, 1280px); min-height: 714px; display: grid; grid-template-columns: 1.08fr .92fr; overflow: hidden; background: #fff; border-radius: 10px; box-shadow: 0 16px 42px rgba(0,0,0,.24); }
+        .left-section { display: grid; align-content: center; justify-items: center; gap: 34px; padding: 48px; background: #edf8ff; }
+        .logo { width: min(100%, 575px); height: 215px; background: url('logo.jpg') center / contain no-repeat; }
+        .purchase-area { display: grid; justify-items: center; gap: 16px; }
+        .purchase-copy { margin: 0; color: #1c3438; font-size: 20px; }
+        .purchase-btn { min-width: 260px; min-height: 50px; padding: 12px 24px; color: #fff; border: 0; border-radius: 5px; background: #05877e; font: inherit; font-weight: 700; cursor: pointer; }
+        .purchase-btn:hover { background: #006961; }
+        .right-section { display: grid; align-content: center; padding: 74px 56px; }
+        .title { margin-bottom: 52px; text-align: center; }
+        .title h1 { margin: 0 0 18px; color: #006b68; font-size: 31px; }
+        .title p { margin: 3px 0; color: #09a342; font-size: 27px; line-height: 1.3; }
+        .form-group { margin-bottom: 28px; }
+        .input-wrapper { position: relative; overflow: hidden; border: 1px solid #d9d9d9; border-radius: 5px; }
+        .input-icon { position: absolute; top: 50%; left: 17px; transform: translateY(-50%); color: #078a83; font-size: 21px; }
+        input { width: 100%; min-height: 70px; padding: 16px 18px 16px 58px; border: 0; outline: 0; font: inherit; font-size: 20px; }
+        input:focus { box-shadow: inset 0 0 0 2px rgba(0,153,153,.25); }
+        .login-btn { width: 100%; min-height: 74px; margin-top: 18px; border: 0; border-radius: 5px; color: #fff; background: linear-gradient(135deg, #009999, #006b68); font: inherit; font-size: 21px; font-weight: 700; cursor: pointer; }
+        .login-btn:hover { background: linear-gradient(135deg, #006b68, #009999); }
+        #message { min-height: 22px; margin: 14px 0 0; color: #b42318; text-align: center; }
+        @media (max-width: 860px) { .container { min-height: auto; grid-template-columns: 1fr; } .left-section { padding: 34px 24px; gap: 18px; } .logo { height: 150px; } .right-section { padding: 46px 28px; } .title { margin-bottom: 34px; } .title h1 { font-size: 24px; } .title p { font-size: 22px; } }
+    </style>
 </head>
 <body>
-    <main class="panel">
-        <img class="brand" src="logo.jpg" alt="电气技术类模拟考试系统">
-        <h1>模拟考试系统</h1>
-        <form id="loginForm">
-            <label>姓名<input name="name" autocomplete="name" required></label>
-            <label>身份证号<input name="id_card" autocomplete="username" required></label>
-            <button class="primary" type="submit">登录并开始一次考试</button>
-        </form>
-        <p id="message" class="hint"></p>
-        <a class="secondary" id="purchaseLink" href="#">购买 5 次考试资格</a>
+    <main class="container">
+        <section class="left-section" aria-label="购买入口">
+            <div class="logo" role="img" aria-label="微信公众号二维码"></div>
+            <div class="purchase-area">
+                <p class="purchase-copy">购买后自动开通模拟考试资格</p>
+                <button id="purchaseLink" class="purchase-btn" type="button">购买 5 次考试资格</button>
+            </div>
+        </section>
+        <section class="right-section">
+            <div class="title">
+                <h1>山东省2026年春季高考</h1>
+                <p>技能测试---电气技术类专业</p>
+                <p>模拟考试系统</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group"><div class="input-wrapper"><span class="input-icon">&#128100;</span><input name="name" autocomplete="name" placeholder="请输入姓名" required></div></div>
+                <div class="form-group"><div class="input-wrapper"><span class="input-icon">ID</span><input name="id_card" autocomplete="username" placeholder="请输入身份证号" required></div></div>
+                <button class="login-btn" type="submit">登录</button>
+            </form>
+            <p id="message" role="alert"></p>
+        </section>
     </main>
     <script>
         const message = document.getElementById('message');
         document.getElementById('loginForm').addEventListener('submit', async event => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            const response = await fetch('api.php?action=login', {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({name: form.get('name'), id_card: form.get('id_card')})
-            });
+            const response = await fetch('api.php?action=login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: form.get('name'), id_card: form.get('id_card')}) });
             const data = await response.json();
             if (!data.ok) { message.textContent = data.message; return; }
             location.assign(`protected.php?page=mode&session=${encodeURIComponent(data.session_token)}`);
         });
-        document.getElementById('purchaseLink').addEventListener('click', async event => {
-            event.preventDefault();
+        document.getElementById('purchaseLink').addEventListener('click', async () => {
             const response = await fetch('api.php?action=create_order', {method: 'POST'});
             const data = await response.json();
             if (!data.ok) { message.textContent = data.message || '暂时无法创建订单。'; return; }
